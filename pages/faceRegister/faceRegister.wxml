@@ -1,0 +1,138 @@
+<!--pages/faceRegister/faceRegister.wxml-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="header">
+    <view class="header-left">
+      <view class="back-btn" bindtap="goBack">
+        <text class="back-icon">←</text>
+      </view>
+    </view>
+    <view class="header-center">
+      <text class="title">人脸录入</text>
+    </view>
+    <view class="header-right"></view>
+  </view>
+
+  <!-- 步骤指示器 -->
+  <view class="steps">
+    <view class="step-item {{currentStep >= 1 ? 'active' : ''}}">
+      <view class="step-number">1</view>
+      <text class="step-text">拍照</text>
+    </view>
+    <view class="step-line {{currentStep >= 2 ? 'active' : ''}}"></view>
+    <view class="step-item {{currentStep >= 2 ? 'active' : ''}}">
+      <view class="step-number">2</view>
+      <text class="step-text">确认</text>
+    </view>
+    <view class="step-line {{currentStep >= 3 ? 'active' : ''}}"></view>
+    <view class="step-item {{currentStep >= 3 ? 'active' : ''}}">
+      <view class="step-number">3</view>
+      <text class="step-text">同步</text>
+    </view>
+  </view>
+
+  <!-- 主内容区域 -->
+  <view class="main-content">
+    <!-- 拍照阶段 -->
+    <view class="photo-stage" wx:if="{{currentStep === 1}}">
+      <view class="camera-container">
+        <camera 
+          wx:if="{{hasCamera}}"
+          class="camera" 
+          device-position="{{cameraDirection}}"
+          flash="{{cameraFlash}}"
+          binderror="onCameraError">
+          
+          <!-- 人脸识别框 -->
+          <view class="face-frame">
+            <view class="frame-corner tl"></view>
+            <view class="frame-corner tr"></view>
+            <view class="frame-corner bl"></view>
+            <view class="frame-corner br"></view>
+            
+            <!-- 中心提示点 -->
+            <view class="center-dot"></view>
+          </view>
+          
+          <!-- 覆盖层信息 -->
+          <view class="camera-overlay">
+            <view class="overlay-top">
+              <text class="tip-text">{{tipMessage}}</text>
+            </view>
+            <view class="overlay-bottom">
+              <button class="capture-btn" bindtap="takePhoto">
+                <view class="capture-icon"></view>
+              </button>
+            </view>
+          </view>
+        </camera>
+        
+        <!-- 无相机权限提示 -->
+        <view class="no-camera" wx:if="{{!hasCamera}}">
+          <image class="no-camera-icon" src="/images/face-recognition.png" mode="aspectFit"></image>
+          <text class="no-camera-text">需要相机权限</text>
+          <button class="permission-btn" bindtap="requestCameraPermission">申请权限</button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 确认阶段 -->
+    <view class="confirm-stage" wx:if="{{currentStep === 2}}">
+      <view class="preview-container">
+        <image class="face-preview" src="{{faceImageUrl}}" mode="aspectFit"></image>
+      </view>
+      
+      <view class="confirm-tip">
+        <text class="tip-text">{{tipMessage}}</text>
+      </view>
+      
+      <view class="confirm-actions">
+        <button class="btn-secondary" bindtap="retakePhoto">重新拍照</button>
+        <button class="btn-primary" bindtap="confirmFace">确认录入</button>
+      </view>
+    </view>
+
+    <!-- 同步阶段 -->
+    <view class="sync-stage" wx:if="{{currentStep === 3}}">
+      <view class="sync-status">
+        <!-- 上传状态 -->
+        <view class="status-item">
+          <view class="status-icon">
+            <image src="/images/{{faceUploading ? 'loading' : 'success'}}.png" mode="aspectFit"></image>
+          </view>
+          <view class="status-text">
+            <text class="status-title">人脸上传</text>
+            <text class="status-desc">{{faceUploading ? '上传中...' : '上传成功'}}</text>
+          </view>
+        </view>
+        
+        <!-- 设备同步状态 -->
+        <view class="status-item">
+          <view class="status-icon">
+            <image src="/images/{{deviceSyncing ? 'loading' : (deviceSyncResult === '同步成功' ? 'success' : 'error')}}.png" mode="aspectFit"></image>
+          </view>
+          <view class="status-text">
+            <text class="status-title">设备同步</text>
+            <text class="status-desc">{{deviceSyncing ? '同步中...' : (deviceSyncResult || '等待同步')}}</text>
+          </view>
+        </view>
+      </view>
+      
+      <view class="sync-tip">
+        <text class="tip-text">{{tipMessage}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="bottom-tips">
+    <view class="tip-item">
+      <image class="tip-icon" src="/images/info.png" mode="aspectFit"></image>
+      <text class="tip-content">请确保面部清晰，光线充足</text>
+    </view>
+    <view class="tip-item">
+      <image class="tip-icon" src="/images/info.png" mode="aspectFit"></image>
+      <text class="tip-content">人脸信息仅用于健身房门禁识别</text>
+    </view>
+  </view>
+</view> 

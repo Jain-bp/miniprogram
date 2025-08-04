@@ -1,0 +1,38 @@
+<!--pages/records/records.wxml-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">健身记录</text>
+  </view>
+
+  <!-- 年份分组 -->
+  <view class="year-section" wx:for="{{recordsByYear}}" wx:key="year">
+    <view class="year-title">{{item.year}}</view>
+    
+    <!-- 记录列表 -->
+    <view class="record-list">
+      <view class="record-item" wx:for="{{item.records}}" wx:key="id" wx:for-item="record">
+        <view class="record-duration">{{record.duration}}</view>
+        <view class="record-info">
+          <view class="record-date">{{record.date}}</view>
+          <view class="record-time">{{record.timeRange}}</view>
+        </view>
+        <view class="record-type">{{record.cardType}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{recordsByYear.length === 0}}">
+    <view class="empty-icon">📊</view>
+    <view class="empty-text">暂无健身记录</view>
+    <view class="empty-desc">开始您的健身之旅吧！</view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="load-more" wx:if="{{hasMore && recordsByYear.length > 0}}">
+    <button class="load-more-btn" bindtap="loadMoreRecords" loading="{{loading}}">
+      {{loading ? '加载中...' : '加载更多'}}
+    </button>
+  </view>
+</view>

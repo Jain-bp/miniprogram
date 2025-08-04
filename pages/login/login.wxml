@@ -1,0 +1,178 @@
+<!--pages/login/login.wxml-->
+<view class="login-container">
+  <!-- 背景装饰 -->
+  <view class="bg-decoration">
+    <view class="bg-circle bg-circle-1"></view>
+    <view class="bg-circle bg-circle-2"></view>
+    <view class="bg-circle bg-circle-3"></view>
+  </view>
+
+  <!-- 头部Logo -->
+  <view class="login-header">
+    <image class="logo" src="/images/logo.png" mode="aspectFit"></image>
+    <view class="app-name">BlackPink 24H健身房</view>
+    <view class="app-slogan">让运动成为生活的一部分</view>
+  </view>
+
+  <!-- 模式切换 -->
+  <view class="mode-switch">
+    <view class="switch-item {{mockMode ? 'active' : ''}}" bindtap="onToggleMockMode">
+      <text>{{mockMode ? '模拟模式' : '真实模式'}}</text>
+    </view>
+  </view>
+
+  <!-- 模拟登录区域 -->
+  <view class="mock-login-section" wx:if="{{mockMode}}">
+    <view class="section-title">
+      <view class="title-icon">🎭</view>
+      <view class="title-text">选择模拟用户</view>
+    </view>
+    
+    <view class="mock-users">
+      <view class="mock-user-item {{selectedMockUser === index ? 'selected' : ''}}" 
+            wx:for="{{mockUsers}}" 
+            wx:key="id" 
+            bindtap="onSelectMockUser" 
+            data-index="{{index}}">
+        <view class="user-avatar">
+          <image src="{{item.avatarUrl}}" mode="aspectFill"></image>
+        </view>
+        <view class="user-info">
+          <view class="user-name">{{item.nickName}}</view>
+          <view class="user-details">
+            <text wx:if="{{item.phone}}">📱 {{item.phone}}</text>
+            <text wx:if="{{item.memberNo}}">🏷️ {{item.memberNo}}</text>
+            <text wx:if="{{!item.phone && !item.memberNo}}">🆕 新用户</text>
+          </view>
+        </view>
+        <view class="user-status">
+          <view class="status-badge {{item.phone && item.memberNo ? 'complete' : item.phone ? 'partial' : 'new'}}">
+            {{item.phone && item.memberNo ? '完整' : item.phone ? '部分' : '新用户'}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <button class="btn btn-primary btn-large mock-login-btn" bindtap="onMockWxLogin" disabled="{{loading}}">
+      <image class="btn-icon" src="/images/wechat-white.png"></image>
+      {{loading ? loadingText : '模拟微信授权登录'}}
+    </button>
+  </view>
+
+  <!-- 真实登录区域 -->
+  <view class="real-login-section" wx:if="{{!mockMode}}">
+    <!-- 步骤1: 微信授权 -->
+    <view class="login-step" wx:if="{{!hasUserInfo}}">
+      <view class="step-header">
+        <view class="step-number">1</view>
+        <view class="step-title">微信授权</view>
+      </view>
+      
+      <view class="step-content">
+        <view class="step-desc">请授权获取您的微信基本信息</view>
+        
+        <button class="btn btn-primary btn-large" open-type="getUserInfo" bindgetuserinfo="onGetUserInfo" disabled="{{loading}}">
+          <image class="btn-icon" src="/images/wechat-white.png"></image>
+          {{loading ? loadingText : '微信授权登录'}}
+        </button>
+      </view>
+    </view>
+
+    <!-- 步骤2: 绑定手机号 -->
+    <view class="login-step" wx:if="{{hasUserInfo && !hasPhone}}">
+      <view class="step-header">
+        <view class="step-number">2</view>
+        <view class="step-title">绑定手机号</view>
+      </view>
+      
+      <view class="step-content">
+        <view class="user-info-card">
+          <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+          <view class="user-name">{{userInfo.nickName}}</view>
+        </view>
+        
+        <view class="form-group">
+          <view class="form-label">手机号码</view>
+          <input class="form-input" type="number" placeholder="请输入手机号码" value="{{phone}}" bindinput="onPhoneInput" maxlength="11" />
+        </view>
+        
+        <button class="btn btn-primary btn-large" bindtap="onBindPhone" disabled="{{!isPhoneValid || loading}}">
+          {{loading ? loadingText : '绑定手机号'}}
+        </button>
+      </view>
+    </view>
+
+    <!-- 步骤3: 绑定会员 -->
+    <view class="login-step" wx:if="{{hasUserInfo && hasPhone && !isMember}}">
+      <view class="step-header">
+        <view class="step-number">3</view>
+        <view class="step-title">绑定会员</view>
+      </view>
+      
+      <view class="step-content">
+        <view class="user-info-card">
+          <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+          <view class="user-detail">
+            <view class="user-name">{{userInfo.nickName}}</view>
+            <view class="user-phone">{{userInfo.phone}}</view>
+          </view>
+        </view>
+        
+        <view class="form-group">
+          <view class="form-label">会员编号</view>
+          <input class="form-input" type="text" placeholder="请输入会员编号" value="{{memberNo}}" bindinput="onMemberNoInput" />
+        </view>
+        
+        <button class="btn btn-primary btn-large" bindtap="onBindMember" disabled="{{!memberNo || loading}}">
+          {{loading ? loadingText : '绑定会员信息'}}
+        </button>
+        
+        <view class="register-tip">
+          <text>还不是会员？</text>
+          <text class="link" bindtap="onRegister">立即注册</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 登录成功 -->
+  <view class="login-success" wx:if="{{isMember && memberInfo}}">
+    <view class="success-icon">✓</view>
+    <view class="success-title">登录成功</view>
+    <view class="success-desc">欢迎回来，{{memberInfo.name}}</view>
+    
+    <view class="member-preview">
+      <view class="preview-item">
+        <view class="preview-label">会员等级</view>
+        <view class="preview-value">{{memberInfo.level}}</view>
+      </view>
+      <view class="preview-item">
+        <view class="preview-label">账户余额</view>
+        <view class="preview-value">¥{{memberInfo.balance}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部链接 -->
+  <view class="login-footer">
+    <view class="footer-links">
+      <text class="link" bindtap="onContact">联系客服</text>
+      <text class="separator">|</text>
+      <text class="link" bindtap="onShowAgreement">用户协议</text>
+      <text class="separator">|</text>
+      <text class="link" bindtap="onShowPrivacy">隐私政策</text>
+    </view>
+    
+    <view class="copyright">
+      <text>© 2024 BlackPink 24H健身房</text>
+    </view>
+  </view>
+
+  <!-- 加载遮罩 -->
+  <view class="loading-mask" wx:if="{{loading}}">
+    <view class="loading-content">
+      <view class="loading-spinner"></view>
+      <view class="loading-text">{{loadingText}}</view>
+    </view>
+  </view>
+</view> 

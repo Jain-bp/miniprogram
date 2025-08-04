@@ -1,0 +1,491 @@
+/* pages/scan/scan.wxss */
+
+.scan-container {
+  min-height: 100vh;
+  background: var(--gradient-dark);
+  padding: 20rpx;
+}
+
+/* 扫码区域 */
+.scan-area {
+  background: var(--dark-bg-light);
+  border-radius: 24rpx;
+  padding: 40rpx;
+  margin-bottom: 30rpx;
+  border: 1rpx solid var(--border-color);
+  text-align: center;
+}
+
+.scan-header {
+  margin-bottom: 40rpx;
+}
+
+.scan-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 16rpx;
+}
+
+.scan-desc {
+  font-size: 28rpx;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* 扫码框 */
+.scan-frame {
+  margin-bottom: 40rpx;
+}
+
+.scan-box {
+  width: 400rpx;
+  height: 400rpx;
+  margin: 0 auto 30rpx;
+  position: relative;
+  background: rgba(255, 20, 147, 0.1);
+  border-radius: 20rpx;
+  overflow: hidden;
+}
+
+.scan-line {
+  width: 100%;
+  height: 4rpx;
+  background: var(--gradient-pink);
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  animation: scanLine 2s linear infinite;
+  box-shadow: 0 0 20rpx var(--primary-color);
+}
+
+.corner {
+  position: absolute;
+  width: 60rpx;
+  height: 60rpx;
+  border: 6rpx solid var(--primary-color);
+}
+
+.corner-top-left {
+  top: 20rpx;
+  left: 20rpx;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 20rpx 0 0 0;
+}
+
+.corner-top-right {
+  top: 20rpx;
+  right: 20rpx;
+  border-left: none;
+  border-bottom: none;
+  border-radius: 0 20rpx 0 0;
+}
+
+.corner-bottom-left {
+  bottom: 20rpx;
+  left: 20rpx;
+  border-right: none;
+  border-top: none;
+  border-radius: 0 0 0 20rpx;
+}
+
+.corner-bottom-right {
+  bottom: 20rpx;
+  right: 20rpx;
+  border-left: none;
+  border-top: none;
+  border-radius: 0 0 20rpx 0;
+}
+
+.scan-tip {
+  font-size: 26rpx;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* 扫码按钮 */
+.scan-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.scan-btn {
+  background: var(--gradient-pink);
+  box-shadow: 0 8rpx 24rpx var(--shadow-color);
+  position: relative;
+  overflow: hidden;
+}
+
+.scan-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.6s;
+}
+
+.scan-btn:active::before {
+  left: 100%;
+}
+
+.btn-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 16rpx;
+}
+
+/* 服务列表 */
+.service-list {
+  background: var(--dark-bg-light);
+  border-radius: 24rpx;
+  padding: 40rpx;
+  margin-bottom: 30rpx;
+  border: 1rpx solid var(--border-color);
+}
+
+.service-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 30rpx;
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+}
+
+.service-item {
+  background: var(--dark-bg-lighter);
+  border-radius: 16rpx;
+  padding: 30rpx 20rpx;
+  text-align: center;
+  border: 1rpx solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+.service-item:active {
+  transform: translateY(2rpx);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.2);
+}
+
+.service-icon {
+  width: 60rpx;
+  height: 60rpx;
+  margin: 0 auto 20rpx;
+  border-radius: 50%;
+  background: var(--gradient-pink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.service-icon image {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+.service-name {
+  font-size: 28rpx;
+  color: var(--text-primary);
+  font-weight: 500;
+  margin-bottom: 8rpx;
+}
+
+.service-desc {
+  font-size: 24rpx;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* 扫码历史 */
+.scan-history {
+  background: var(--dark-bg-light);
+  border-radius: 24rpx;
+  padding: 40rpx;
+  margin-bottom: 30rpx;
+  border: 1rpx solid var(--border-color);
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.history-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.history-clear {
+  font-size: 28rpx;
+  color: var(--primary-color);
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  background: var(--dark-bg-lighter);
+  border-radius: 16rpx;
+  border: 1rpx solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+.history-item:active {
+  background: var(--dark-bg);
+}
+
+.history-icon {
+  width: 60rpx;
+  height: 60rpx;
+  margin-right: 24rpx;
+  border-radius: 50%;
+  background: var(--gradient-pink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.history-icon image {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+.history-content {
+  flex: 1;
+}
+
+.history-name {
+  font-size: 28rpx;
+  color: var(--text-primary);
+  margin-bottom: 8rpx;
+}
+
+.history-time {
+  font-size: 24rpx;
+  color: var(--text-muted);
+}
+
+.history-arrow {
+  margin-left: 20rpx;
+}
+
+.arrow-icon {
+  width: 24rpx;
+  height: 24rpx;
+  border-right: 2rpx solid var(--text-muted);
+  border-top: 2rpx solid var(--text-muted);
+  transform: rotate(45deg);
+}
+
+/* 使用说明 */
+.usage-guide {
+  background: var(--dark-bg-light);
+  border-radius: 24rpx;
+  padding: 40rpx;
+  margin-bottom: 30rpx;
+  border: 1rpx solid var(--border-color);
+}
+
+.guide-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 30rpx;
+}
+
+.guide-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 30rpx;
+}
+
+.step-item {
+  display: flex;
+  align-items: flex-start;
+}
+
+.step-number {
+  width: 60rpx;
+  height: 60rpx;
+  background: var(--gradient-pink);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-right: 24rpx;
+  flex-shrink: 0;
+}
+
+.step-content {
+  flex: 1;
+  padding-top: 8rpx;
+}
+
+.step-title {
+  font-size: 28rpx;
+  color: var(--text-primary);
+  font-weight: 500;
+  margin-bottom: 8rpx;
+}
+
+.step-desc {
+  font-size: 26rpx;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* 扫码结果弹窗 */
+.scan-result-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.modal-content {
+  background: var(--dark-bg-light);
+  border-radius: 24rpx;
+  width: 80%;
+  max-width: 600rpx;
+  position: relative;
+  animation: scaleIn 0.3s ease-out;
+}
+
+.modal-header {
+  text-align: center;
+  padding: 60rpx 40rpx 40rpx;
+}
+
+.result-icon {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 60rpx;
+  color: white;
+  margin: 0 auto 30rpx;
+  animation: scaleIn 0.5s ease-out 0.2s both;
+}
+
+.result-icon.success {
+  background: linear-gradient(135deg, #2ed573, #1dd1a1);
+}
+
+.result-icon.error {
+  background: linear-gradient(135deg, #ff4757, #ff3838);
+}
+
+.modal-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.modal-body {
+  padding: 0 40rpx 40rpx;
+  text-align: center;
+}
+
+.result-content {
+  font-size: 28rpx;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 20rpx;
+}
+
+.result-detail {
+  font-size: 26rpx;
+  color: var(--text-muted);
+  line-height: 1.5;
+  background: var(--dark-bg-lighter);
+  border-radius: 16rpx;
+  padding: 20rpx;
+}
+
+.modal-footer {
+  padding: 0 40rpx 40rpx;
+  display: flex;
+  gap: 20rpx;
+}
+
+.modal-footer .btn {
+  flex: 1;
+}
+
+/* 动画 */
+@keyframes scanLine {
+  0% {
+    top: 20rpx;
+  }
+  50% {
+    top: 50%;
+  }
+  100% {
+    top: calc(100% - 20rpx);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 响应式适配 */
+@media (max-width: 400px) {
+  .scan-box {
+    width: 320rpx;
+    height: 320rpx;
+  }
+  
+  .service-grid {
+    grid-template-columns: 1fr;
+    gap: 16rpx;
+  }
+  
+  .service-item {
+    padding: 24rpx 16rpx;
+  }
+} 

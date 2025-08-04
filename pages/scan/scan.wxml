@@ -1,0 +1,128 @@
+<!--pages/scan/scan.wxml-->
+<view class="scan-container">
+  <!-- 扫码区域 -->
+  <view class="scan-area">
+    <view class="scan-header">
+      <view class="scan-title">扫码服务</view>
+      <view class="scan-desc">扫描店内二维码享受便捷服务</view>
+    </view>
+    
+    <!-- 扫码框 -->
+    <view class="scan-frame">
+      <view class="scan-box">
+        <view class="scan-line"></view>
+        <view class="corner corner-top-left"></view>
+        <view class="corner corner-top-right"></view>
+        <view class="corner corner-bottom-left"></view>
+        <view class="corner corner-bottom-right"></view>
+      </view>
+      
+      <view class="scan-tip">将二维码放入框内，即可自动扫描</view>
+    </view>
+    
+    <!-- 扫码按钮 -->
+    <view class="scan-actions">
+      <button class="btn btn-primary btn-large scan-btn" bindtap="onScanCode">
+        <image class="btn-icon" src="/images/scan-white.png"></image>
+        开始扫码
+      </button>
+      
+      <button class="btn btn-ghost btn-large" bindtap="onChooseImage">
+        <image class="btn-icon" src="/images/album.png"></image>
+        从相册选择
+      </button>
+    </view>
+  </view>
+
+  <!-- 服务列表 -->
+  <view class="service-list">
+    <view class="service-title">可扫码服务</view>
+    
+    <view class="service-grid">
+      <view class="service-item" wx:for="{{services}}" wx:key="id" bindtap="onServiceTap" data-service="{{item}}">
+        <view class="service-icon">
+          <image src="{{item.icon}}" mode="aspectFit"></image>
+        </view>
+        <view class="service-name">{{item.name}}</view>
+        <view class="service-desc">{{item.desc}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 扫码历史 -->
+  <view class="scan-history" wx:if="{{scanHistory.length > 0}}">
+    <view class="history-header">
+      <view class="history-title">扫码历史</view>
+      <view class="history-clear" bindtap="onClearHistory">清空</view>
+    </view>
+    
+    <view class="history-list">
+      <view class="history-item" wx:for="{{scanHistory}}" wx:key="id" bindtap="onHistoryTap" data-item="{{item}}">
+        <view class="history-icon">
+          <image src="{{item.icon}}" mode="aspectFit"></image>
+        </view>
+        <view class="history-content">
+          <view class="history-name">{{item.name}}</view>
+          <view class="history-time">{{item.time}}</view>
+        </view>
+        <view class="history-arrow">
+          <view class="arrow-icon"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 使用说明 -->
+  <view class="usage-guide">
+    <view class="guide-title">使用说明</view>
+    <view class="guide-steps">
+      <view class="step-item">
+        <view class="step-number">1</view>
+        <view class="step-content">
+          <view class="step-title">找到二维码</view>
+          <view class="step-desc">在健身房内找到设备或服务二维码</view>
+        </view>
+      </view>
+      
+      <view class="step-item">
+        <view class="step-number">2</view>
+        <view class="step-content">
+          <view class="step-title">扫描二维码</view>
+          <view class="step-desc">点击扫码按钮，将二维码对准扫描框</view>
+        </view>
+      </view>
+      
+      <view class="step-item">
+        <view class="step-number">3</view>
+        <view class="step-content">
+          <view class="step-title">享受服务</view>
+          <view class="step-desc">扫码成功后即可使用相应服务</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 扫码结果弹窗 -->
+<view class="scan-result-modal" wx:if="{{showResultModal}}">
+  <view class="modal-mask" bindtap="onCloseResultModal"></view>
+  <view class="modal-content">
+    <view class="modal-header">
+      <view class="result-icon success" wx:if="{{scanResult.success}}">✓</view>
+      <view class="result-icon error" wx:else>✕</view>
+      <view class="modal-title">{{scanResult.title}}</view>
+    </view>
+    
+    <view class="modal-body">
+      <view class="result-content">{{scanResult.content}}</view>
+      <view class="result-detail" wx:if="{{scanResult.detail}}">{{scanResult.detail}}</view>
+    </view>
+    
+    <view class="modal-footer">
+      <button class="btn btn-secondary" bindtap="onCloseResultModal">关闭</button>
+      <button class="btn btn-primary" bindtap="onConfirmResult" wx:if="{{scanResult.showConfirm}}">
+        {{scanResult.confirmText || '确认'}}
+      </button>
+    </view>
+  </view>
+</view>

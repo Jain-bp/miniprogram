@@ -1,0 +1,229 @@
+<!--pages/profile/profile.wxml-->
+<view class="container">
+  <!-- 用户信息头部 -->
+  <view class="profile-header">
+    <view class="avatar-section">
+      <image src="{{userInfo.avatar || '/images/default-avatar.png'}}" class="user-avatar"></image>
+      <view class="user-info">
+        <view class="user-name">{{userInfo.name || '未登录'}}</view>
+        <view class="user-type {{userInfo.memberType}}">
+          <text class="type-icon">{{userInfo.memberType === 'timing' ? '⏱️' : '📅'}}</text>
+          <text class="type-text">{{userInfo.memberType === 'timing' ? '计时卡会员' : '限时卡会员'}}</text>
+        </view>
+        <view class="member-id">会员号：{{userInfo.memberNo || '未绑定'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 账户信息 -->
+  <view class="account-section">
+    <view class="section-title">
+      <text class="title-icon">💰</text>
+      <text class="title-text">账户信息</text>
+    </view>
+    <view class="account-cards">
+      <view class="account-card" wx:if="{{userInfo.memberType === 'timing'}}">
+        <view class="card-label">账户余额</view>
+        <view class="card-value">¥{{userInfo.balance || '0.00'}}</view>
+        <view class="card-action" bindtap="goToRecharge">去充值</view>
+      </view>
+      <view class="account-card" wx:else>
+        <view class="card-label">有效期至</view>
+        <view class="card-value">{{userInfo.validUntil || '未设置'}}</view>
+        <view class="card-action" bindtap="goToRecharge">续费</view>
+      </view>
+      <view class="account-card">
+        <view class="card-label">累计消费</view>
+        <view class="card-value">¥{{userInfo.totalSpent || '0.00'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能菜单 -->
+  <view class="menu-section">
+    <view class="menu-item" bindtap="goToTrainingRecords">
+      <view class="menu-icon">📊</view>
+      <view class="menu-content">
+        <view class="menu-title">训练记录</view>
+        <view class="menu-desc">查看我的健身记录</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    
+    <view class="menu-item" bindtap="goToRechargeHistory">
+      <view class="menu-icon">💳</view>
+      <view class="menu-content">
+        <view class="menu-title">充值记录</view>
+        <view class="menu-desc">查看充值历史</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    
+    <view class="menu-item" bindtap="goToFaceManage">
+      <view class="menu-icon">👤</view>
+      <view class="menu-content">
+        <view class="menu-title">人脸识别</view>
+        <view class="menu-desc">{{userInfo.hasFaceRegistered ? '重新录入人脸' : '录入人脸信息'}}</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    
+    <view class="menu-item" bindtap="showContactInfo">
+      <view class="menu-icon">📞</view>
+      <view class="menu-content">
+        <view class="menu-title">联系客服</view>
+        <view class="menu-desc">获取帮助和支持</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    
+    <view class="menu-item" bindtap="showAbout">
+      <view class="menu-icon">ℹ️</view>
+      <view class="menu-content">
+        <view class="menu-title">关于我们</view>
+        <view class="menu-desc">了解BlackPink铁馆</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+  </view>
+
+  <!-- 退出登录 -->
+  <view class="logout-section">
+    <button class="logout-btn" bindtap="logout">退出登录</button>
+  </view>
+
+  <!-- 联系客服弹窗 -->
+  <view class="modal" wx:if="{{showContactModal}}" bindtap="hideContactModal">
+    <view class="modal-content" catchtap="">
+      <view class="modal-title">联系客服</view>
+      <view class="contact-info">
+        <view class="contact-item">
+          <text class="contact-icon">📞</text>
+          <text class="contact-text">18910477653</text>
+          <button class="contact-btn" bindtap="makePhoneCall">拨打</button>
+        </view>
+        <view class="contact-item">
+          <text class="contact-icon">🕒</text>
+          <text class="contact-text">服务时间：24小时</text>
+        </view>
+      </view>
+      <button class="modal-close" bindtap="hideContactModal">关闭</button>
+    </view>
+  </view>
+
+  <!-- 关于我们弹窗 -->
+  <view class="modal" wx:if="{{showAboutModal}}" bindtap="hideAboutModal">
+    <view class="modal-content" catchtap="">
+      <view class="modal-title">关于BlackPink铁馆</view>
+      <view class="about-content">
+        <view class="about-text">
+          BlackPink铁馆致力于为您提供24小时自助健身服务，配备专业的健身设备和贴心的服务。
+        </view>
+        <view class="about-features">
+          <view class="feature-item">✓ 24小时营业</view>
+          <view class="feature-item">✓ 专业设备</view>
+          <view class="feature-item">✓ 私教服务</view>
+          <view class="feature-item">✓ 安全保障</view>
+        </view>
+        <view class="about-address">
+          📍 北京市亦庄经济技术开发区科创十三街凯工大厦3号楼207
+        </view>
+      </view>
+      <button class="modal-close" bindtap="hideAboutModal">关闭</button>
+    </view>
+  </view>
+
+  <!-- 第三部分：会员信息 -->
+  <view class="member-info-section">
+    <view class="section-title">
+      <text class="title-icon">💎</text>
+      <text class="title-text">会员信息</text>
+    </view>
+    
+    <view class="member-info-card">
+      <view class="info-row">
+        <text class="info-label">会员类型</text>
+        <text class="info-value">{{memberInfo.memberType || '普通会员'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">余额</text>
+        <text class="info-value balance">¥{{memberInfo.balance || '0.00'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">累计充值</text>
+        <text class="info-value">¥{{memberInfo.totalRecharge || '0.00'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">训练时长</text>
+        <text class="info-value">{{todayStats.trainingDuration || 0}}分钟</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 第四部分：团包使用情况 -->
+  <view class="group-package-section" wx:if="{{groupPackages.length > 0}}">
+    <view class="section-title">
+      <text class="title-icon">👥</text>
+      <text class="title-text">团包使用情况</text>
+    </view>
+    
+    <view class="group-package-list">
+      <view 
+        class="group-package-card" 
+        wx:for="{{groupPackages}}" 
+        wx:key="id"
+        bindtap="navigateToGroupPackageDetail"
+        data-package="{{item}}">
+        
+        <view class="package-header">
+          <view class="package-name">{{item.packageName}}</view>
+          <view class="package-status {{item.status === 1 ? 'active' : item.status === 0 ? 'expired' : 'used-up'}}">
+            {{item.status === 1 ? '有效' : item.status === 0 ? '已过期' : '已用完'}}
+          </view>
+        </view>
+        
+        <view class="package-progress">
+          <!-- 次数类型 -->
+          <view wx:if="{{item.totalCount}}" class="progress-item">
+            <view class="progress-label">
+              <text class="label-text">使用次数</text>
+              <text class="label-value">{{item.usedCount}}/{{item.totalCount}}</text>
+            </view>
+            <view class="progress-bar">
+              <view class="progress-fill" style="width: {{(item.usedCount / item.totalCount * 100) || 0}}%"></view>
+            </view>
+          </view>
+          
+          <!-- 时间类型 -->
+          <view wx:if="{{item.totalMinutes}}" class="progress-item">
+            <view class="progress-label">
+              <text class="label-text">使用时间</text>
+              <text class="label-value">{{item.usedMinutes}}/{{item.totalMinutes}}分钟</text>
+            </view>
+            <view class="progress-bar">
+              <view class="progress-fill" style="width: {{(item.usedMinutes / item.totalMinutes * 100) || 0}}%"></view>
+            </view>
+          </view>
+          
+          <!-- 成员数量 -->
+          <view class="progress-item">
+            <view class="progress-label">
+              <text class="label-text">成员数量</text>
+              <text class="label-value">{{item.currentMembers}}/{{item.maxMembers}}人</text>
+            </view>
+            <view class="progress-bar">
+              <view class="progress-fill" style="width: {{(item.currentMembers / item.maxMembers * 100) || 0}}%"></view>
+            </view>
+          </view>
+        </view>
+        
+        <view class="package-footer">
+          <text class="expire-date">有效期至：{{formatDate(item.expireDate)}}</text>
+          <text class="manage-btn">管理 ›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 第五部分：成就展示 -->
+</view>

@@ -1,0 +1,198 @@
+<!--pages/trainer-courses/trainer-courses.wxml-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">我的私教课程</text>
+  </view>
+
+  <!-- 课程统计 -->
+  <view class="course-stats">
+    <view class="stat-card">
+      <view class="stat-number">{{totalCourses}}</view>
+      <view class="stat-label">总课时</view>
+    </view>
+    <view class="stat-card">
+      <view class="stat-number">{{usedCourses}}</view>
+      <view class="stat-label">已使用</view>
+    </view>
+    <view class="stat-card">
+      <view class="stat-number">{{remainingCourses}}</view>
+      <view class="stat-label">剩余课时</view>
+    </view>
+  </view>
+
+  <!-- 功能按钮 -->
+  <view class="action-buttons">
+    <button class="action-btn primary" bindtap="goToBooking">
+      <text class="btn-icon">📅</text>
+      <text class="btn-text">预约课程</text>
+    </button>
+    <button class="action-btn secondary" bindtap="goToPurchase">
+      <text class="btn-icon">🛒</text>
+      <text class="btn-text">购买套餐</text>
+    </button>
+  </view>
+
+  <!-- 课程列表 -->
+  <view class="course-section">
+    <view class="section-title">
+      <text class="title-icon">📚</text>
+      <text class="title-text">我的课程包</text>
+    </view>
+    
+    <view class="course-list">
+      <view 
+        class="course-card {{item.status === 0 ? 'expired' : ''}}"
+        wx:for="{{courseList}}" 
+        wx:key="id">
+        <view class="course-header">
+          <view class="course-trainer">
+            <image src="{{item.trainerAvatar}}" class="trainer-avatar-small"></image>
+            <view class="trainer-info-small">
+              <view class="trainer-name-small">{{item.trainerName}}</view>
+              <view class="trainer-specialty-small">{{item.trainerSpecialty}}</view>
+            </view>
+          </view>
+          <view class="course-status {{item.status === 1 ? 'active' : 'expired'}}">
+            {{item.status === 1 ? '有效' : '已过期'}}
+          </view>
+        </view>
+        
+        <view class="course-progress">
+          <view class="progress-info">
+            <text class="progress-text">课程进度：{{item.usedCourses}}/{{item.totalCourses}}</text>
+            <text class="progress-percent">{{Math.round(item.usedCourses / item.totalCourses * 100)}}%</text>
+          </view>
+          <view class="progress-bar">
+            <view 
+              class="progress-fill" 
+              style="width: {{item.usedCourses / item.totalCourses * 100}}%">
+            </view>
+          </view>
+        </view>
+        
+        <view class="course-details">
+          <view class="detail-row">
+            <text class="detail-label">剩余课时：</text>
+            <text class="detail-value">{{item.remainingCourses}}节</text>
+          </view>
+          <view class="detail-row">
+            <text class="detail-label">单节价格：</text>
+            <text class="detail-value">¥{{item.unitPrice}}</text>
+          </view>
+          <view class="detail-row">
+            <text class="detail-label">有效期至：</text>
+            <text class="detail-value {{item.status === 0 ? 'expired' : ''}}">{{item.expireTime}}</text>
+          </view>
+        </view>
+        
+        <view class="course-actions">
+          <button 
+            class="course-btn primary" 
+            wx:if="{{item.status === 1 && item.remainingCourses > 0}}"
+            bindtap="bookCourse"
+            data-course="{{item}}">
+            预约课程
+          </button>
+          <button 
+            class="course-btn secondary" 
+            bindtap="viewCourseHistory"
+            data-course="{{item}}">
+            上课记录
+          </button>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{courseList.length === 0}}">
+      <image src="/images/empty.png" class="empty-image"></image>
+      <text class="empty-text">暂无私教课程</text>
+      <button class="empty-btn" bindtap="goToPurchase">立即购买</button>
+    </view>
+  </view>
+
+  <!-- 最近预约 -->
+  <view class="booking-section" wx:if="{{recentBookings.length > 0}}">
+    <view class="section-title">
+      <text class="title-icon">⏰</text>
+      <text class="title-text">最近预约</text>
+    </view>
+    
+    <view class="booking-list">
+      <view 
+        class="booking-card"
+        wx:for="{{recentBookings}}" 
+        wx:key="id">
+        <view class="booking-header">
+          <view class="booking-date">{{item.bookingDate}}</view>
+          <view class="booking-status {{item.status}}">
+            {{item.status === 'BOOKED' ? '已预约' : item.status === 'COMPLETED' ? '已完成' : '已取消'}}
+          </view>
+        </view>
+        
+        <view class="booking-content">
+          <view class="booking-trainer">
+            <image src="{{item.trainerAvatar}}" class="trainer-avatar-mini"></image>
+            <text class="trainer-name-mini">{{item.trainerName}}</text>
+          </view>
+          <view class="booking-time">{{item.startTime}} - {{item.endTime}}</view>
+        </view>
+        
+        <view class="booking-actions" wx:if="{{item.status === 'BOOKED'}}">
+          <button 
+            class="booking-btn cancel" 
+            bindtap="cancelBooking"
+            data-booking="{{item}}">
+            取消预约
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 预约课程弹窗 -->
+  <view class="booking-modal" wx:if="{{showBookingModal}}" bindtap="hideBookingModal">
+    <view class="modal-content" catchtap="">
+      <view class="modal-title">预约课程</view>
+      
+      <view class="booking-form">
+        <view class="form-item">
+          <text class="form-label">选择日期</text>
+          <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+            <view class="picker-input">{{selectedDate || '请选择日期'}}</view>
+          </picker>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">选择时间</text>
+          <picker mode="time" value="{{selectedTime}}" bindchange="onTimeChange">
+            <view class="picker-input">{{selectedTime || '请选择时间'}}</view>
+          </picker>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">课程时长</text>
+          <picker range="{{durationOptions}}" range-key="label" bindchange="onDurationChange">
+            <view class="picker-input">{{durationOptions[selectedDurationIndex].label}}</view>
+          </picker>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">备注</text>
+          <textarea 
+            class="form-textarea" 
+            placeholder="请输入备注信息（可选）"
+            value="{{bookingNotes}}"
+            bindinput="onNotesInput">
+          </textarea>
+        </view>
+      </view>
+      
+      <view class="modal-actions">
+        <button class="modal-btn cancel" bindtap="hideBookingModal">取消</button>
+        <button class="modal-btn confirm" bindtap="confirmBooking">确认预约</button>
+      </view>
+    </view>
+  </view>
+</view> 

@@ -1,0 +1,374 @@
+/* pages/recharge/recharge.wxss */
+.container {
+  min-height: 100vh;
+  background: #000000;
+  color: #ffffff;
+  padding: 0;
+}
+
+.page-header {
+  text-align: center;
+  padding: 40rpx 0 20rpx 0;
+  background: #000000;
+}
+
+.page-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+/* 充值类型切换标签 */
+.charge-type-tabs {
+  display: flex;
+  margin: 0 32rpx 40rpx 32rpx;
+  background: #1a1a1a;
+  border-radius: 12rpx;
+  padding: 6rpx;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 24rpx 0;
+  border-radius: 8rpx;
+  transition: all 0.3s ease;
+}
+
+.tab-item.active {
+  background: #ff1493;
+}
+
+.tab-text {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+/* 充值区域 */
+.charge-section {
+  padding: 0 32rpx;
+  margin-bottom: 40rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #ffffff;
+  margin-bottom: 32rpx;
+}
+
+/* 余额充值列表 */
+.amount-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.amount-item {
+  background: #1a1a1a;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  border: 2rpx solid transparent;
+  transition: all 0.3s ease;
+}
+
+.amount-item.selected {
+  border-color: #ff1493;
+  background: rgba(255, 20, 147, 0.1);
+}
+
+.amount-value {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #ffffff;
+  margin-bottom: 8rpx;
+}
+
+.amount-desc {
+  font-size: 24rpx;
+  color: #999999;
+  margin-bottom: 12rpx;
+}
+
+.amount-bonus {
+  margin-top: 12rpx;
+}
+
+.bonus-text {
+  font-size: 24rpx;
+  color: #ff1493;
+}
+
+/* 健身卡列表 */
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.card-item {
+  background: #1a1a1a;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  border: 2rpx solid transparent;
+  transition: all 0.3s ease;
+}
+
+.card-item.selected {
+  border-color: #ff1493;
+  background: rgba(255, 20, 147, 0.1);
+}
+
+.card-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #ffffff;
+  margin-bottom: 12rpx;
+}
+
+.card-price {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #ff1493;
+  margin-bottom: 16rpx;
+}
+
+.card-desc {
+  font-size: 24rpx;
+  color: #999999;
+  margin-bottom: 16rpx;
+}
+
+.card-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.feature-text {
+  font-size: 20rpx;
+  color: #ff1493;
+  background: rgba(255, 20, 147, 0.1);
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+/* 私教卡列表 */
+.trainer-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.trainer-card-item {
+  background: #1a1a1a;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  border: 2rpx solid transparent;
+  transition: all 0.3s ease;
+}
+
+.trainer-card-item.selected {
+  border-color: #ff1493;
+  background: rgba(255, 20, 147, 0.1);
+}
+
+.trainer-card-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #ffffff;
+  margin-bottom: 12rpx;
+}
+
+.trainer-card-price {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #ff1493;
+  margin-bottom: 16rpx;
+}
+
+.trainer-card-desc {
+  font-size: 24rpx;
+  color: #999999;
+  margin-bottom: 12rpx;
+}
+
+.trainer-card-note {
+  font-size: 20rpx;
+  color: #ff1493;
+}
+
+/* 协议勾选 */
+.agreement-section {
+  padding: 0 32rpx;
+  margin-bottom: 40rpx;
+}
+
+.agreement-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.checkbox {
+  width: 36rpx;
+  height: 36rpx;
+  border: 2rpx solid #666666;
+  border-radius: 6rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.checkbox.checked {
+  background: #ff1493;
+  border-color: #ff1493;
+}
+
+.checkmark {
+  color: #ffffff;
+  font-size: 20rpx;
+  font-weight: bold;
+}
+
+.agreement-text {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.agreement-link {
+  font-size: 24rpx;
+  color: #ff1493;
+  text-decoration: underline;
+}
+
+/* 确认按钮 */
+.confirm-section {
+  padding: 0 32rpx 40rpx 32rpx;
+}
+
+.confirm-btn {
+  width: 100%;
+  height: 96rpx;
+  background: linear-gradient(135deg, #ff1493 0%, #ff69b4 100%);
+  border-radius: 48rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #ffffff;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.confirm-btn.disabled {
+  background: #333333;
+  color: #666666;
+}
+
+/* 支付弹窗 */
+.payment-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: flex-end;
+  z-index: 1000;
+}
+
+.modal-content {
+  width: 100%;
+  background: #1a1a1a;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 40rpx 32rpx;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32rpx;
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.modal-close {
+  font-size: 36rpx;
+  color: #999999;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.payment-methods {
+  margin-bottom: 32rpx;
+}
+
+.payment-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #333333;
+}
+
+.payment-icon {
+  width: 48rpx;
+  height: 48rpx;
+  margin-right: 24rpx;
+}
+
+.payment-name {
+  flex: 1;
+  font-size: 28rpx;
+  color: #ffffff;
+}
+
+.payment-check {
+  font-size: 24rpx;
+  color: #ff1493;
+}
+
+.payment-amount {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32rpx;
+  padding: 24rpx 0;
+  border-top: 1rpx solid #333333;
+}
+
+.amount-label {
+  font-size: 28rpx;
+  color: #999999;
+}
+
+.amount-value {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #ff1493;
+}
+
+.payment-confirm-btn {
+  width: 100%;
+  height: 96rpx;
+  background: linear-gradient(135deg, #ff1493 0%, #ff69b4 100%);
+  border-radius: 48rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #ffffff;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+} 

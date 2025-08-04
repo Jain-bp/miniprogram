@@ -1,0 +1,102 @@
+<!--pages/group-package-bind/group-package-bind.wxml-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">加入团包</text>
+  </view>
+
+  <!-- 团包信息展示 -->
+  <view class="package-info-card" wx:if="{{packageInfo.id}}">
+    <view class="package-icon">
+      <text class="icon">👥</text>
+    </view>
+    
+    <view class="package-details">
+      <view class="package-name">{{packageInfo.packageName}}</view>
+      <view class="package-type">
+        <text class="type-badge {{packageInfo.packageType}}">
+          {{packageInfo.packageType === 'TEAM_PACKAGE' ? '团包' : 
+            packageInfo.packageType === 'TOTAL_TIME_PACKAGE' ? '总计时包' : '时间段次卡'}}
+        </text>
+      </view>
+      
+      <view class="package-stats">
+        <view class="stat-item" wx:if="{{packageInfo.totalCount}}">
+          <text class="stat-label">总次数：</text>
+          <text class="stat-value">{{packageInfo.totalCount}}次</text>
+        </view>
+        <view class="stat-item" wx:if="{{packageInfo.totalMinutes}}">
+          <text class="stat-label">总时间：</text>
+          <text class="stat-value">{{packageInfo.totalMinutes}}分钟</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-label">成员：</text>
+          <text class="stat-value">{{packageInfo.currentMembers}}/{{packageInfo.maxMembers}}人</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-label">有效期：</text>
+          <text class="stat-value">{{formatDate(packageInfo.expireDate)}}</text>
+        </view>
+      </view>
+      
+      <view class="package-amount">
+        <text class="amount-label">套餐价值：</text>
+        <text class="amount-value">¥{{packageInfo.totalAmount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-card" wx:if="{{loading}}">
+    <view class="loading-icon">⏳</view>
+    <text class="loading-text">正在验证分享链接...</text>
+  </view>
+
+  <!-- 错误信息 -->
+  <view class="error-card" wx:if="{{errorMessage}}">
+    <view class="error-icon">❌</view>
+    <text class="error-text">{{errorMessage}}</text>
+    <button class="retry-btn" bindtap="retryLoad">重试</button>
+  </view>
+
+  <!-- 绑定按钮 -->
+  <view class="bind-section" wx:if="{{packageInfo.id && !errorMessage}}">
+    <view class="bind-info">
+      <text class="info-title">🎉 您收到了一个团包邀请！</text>
+      <text class="info-desc">点击下方按钮即可免费加入团包，与好友一起享受健身服务</text>
+    </view>
+    
+    <button class="bind-btn" bindtap="bindPackage">
+      <text class="btn-icon">✨</text>
+      <text class="btn-text">立即加入团包</text>
+    </button>
+    
+    <view class="bind-tips">
+      <text class="tips-title">💡 温馨提示：</text>
+      <text class="tips-text">• 加入后可与团包成员共享使用次数/时间</text>
+      <text class="tips-text">• 团包内的使用记录对所有成员可见</text>
+      <text class="tips-text">• 请确保您有足够的时间使用团包服务</text>
+    </view>
+  </view>
+
+  <!-- 成功提示 -->
+  <view class="success-card" wx:if="{{bindSuccess}}">
+    <view class="success-icon">🎉</view>
+    <text class="success-title">加入成功！</text>
+    <text class="success-desc">您已成功加入团包，现在可以开始使用了</text>
+    
+    <view class="success-actions">
+      <button class="action-btn primary" bindtap="goToPackageDetail">
+        <text class="btn-text">查看团包详情</text>
+      </button>
+      <button class="action-btn secondary" bindtap="goToProfile">
+        <text class="btn-text">返回我的页面</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 分享来源信息 -->
+  <view class="share-info" wx:if="{{packageInfo.id && !bindSuccess}}">
+    <text class="share-text">此团包由好友分享，仅限首次点击有效</text>
+  </view>
+</view> 

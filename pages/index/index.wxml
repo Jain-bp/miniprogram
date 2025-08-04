@@ -1,0 +1,231 @@
+<!--pages/index/index.wxml-->
+<view class="container">
+  <!-- 第一部分：会员信息和训练数据 -->
+  <view class="member-section">
+    <view class="member-info">
+      <view class="member-avatar">
+        <image src="{{memberInfo.avatar || '/images/default-avatar.png'}}" class="avatar"></image>
+      </view>
+      <view class="member-details">
+        <view class="member-name">{{memberInfo.memberName || '未登录'}}</view>
+        <view class="member-type {{memberInfo.memberType}}">
+          <text class="type-icon">{{memberInfo.memberType === 'timing' ? '⏱️' : '📅'}}</text>
+          <text class="type-text">{{memberInfo.memberType === 'timing' ? '计时卡' : '限时卡'}}</text>
+        </view>
+        <view class="member-status" wx:if="{{memberInfo.memberType === 'timing'}}">
+          余额：¥{{memberInfo.balance || '0.00'}}
+        </view>
+        <view class="member-status" wx:else>
+          有效期：{{memberInfo.validUntil || '未设置'}}
+        </view>
+      </view>
+    </view>
+    
+    <!-- 训练数据 -->
+    <view class="training-stats">
+      <view class="stat-item">
+        <view class="stat-value">{{trainingStats.totalHours || 0}}</view>
+        <view class="stat-label">训练时长(小时)</view>
+      </view>
+      <view class="stat-item">
+        <view class="stat-value">{{trainingStats.totalDays || 0}}</view>
+        <view class="stat-label">训练天数</view>
+      </view>
+      <view class="stat-item">
+        <view class="stat-value">{{trainingStats.achievements || 0}}</view>
+        <view class="stat-label">训练成就</view>
+      </view>
+    </view>
+    
+    <!-- 功能按钮 -->
+    <view class="action-buttons">
+      <button 
+        class="action-btn primary" 
+        wx:if="{{memberInfo.memberType === 'timing' && !memberInfo.hasFaceRegistered}}"
+        bindtap="showQRCode">
+        <text class="btn-icon">📱</text>
+        <text class="btn-text">扫码进入</text>
+      </button>
+      <button 
+        class="action-btn primary" 
+        wx:if="{{memberInfo.memberType === 'limited' && !memberInfo.hasFaceRegistered}}"
+        bindtap="goToFaceRegister">
+        <text class="btn-icon">👤</text>
+        <text class="btn-text">录入人脸</text>
+      </button>
+      <button class="action-btn secondary" bindtap="goToTrainingRecords">
+        <text class="btn-icon">📊</text>
+        <text class="btn-text">训练记录</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 场馆信息部分 -->
+  <view class="gym-info-section">
+    <view class="gym-info-card">
+      <!-- 场馆名称和切换 -->
+      <view class="gym-header" bindtap="showStoreSelector">
+        <view class="gym-name">{{currentStore.storeName || 'BlackPink铁馆'}}</view>
+        <view class="gym-switch">
+          <text class="switch-text">切换</text>
+          <text class="switch-icon">⇄</text>
+        </view>
+      </view>
+      
+      <!-- 场馆状态 -->
+      <view class="gym-status">
+        <view class="status-indicator {{gymStatus.level}}">
+          <text class="status-dot"></text>
+          <text class="status-text">{{gymStatus.text}}</text>
+        </view>
+        <view class="member-count">{{gymStatus.currentCount}}/{{gymStatus.maxCapacity}}</view>
+      </view>
+      
+      <!-- 在线会员按钮 -->
+      <view class="online-members-btn" bindtap="showOnlineMembers">
+        <text class="btn-icon">👥</text>
+        <text class="btn-text">在线会员</text>
+        <text class="member-count-badge">{{gymStatus.currentCount}}</text>
+      </view>
+      
+      <!-- 场馆基本信息 -->
+      <view class="gym-details">
+        <view class="detail-item">
+          <text class="detail-icon">📞</text>
+          <text class="detail-text">{{currentStore.phone || '18910477653'}}</text>
+        </view>
+        <view class="detail-item">
+          <text class="detail-icon">🕒</text>
+          <text class="detail-text">{{currentStore.businessHours || '00:00 - 23:59'}}</text>
+        </view>
+        <view class="detail-item">
+          <text class="detail-icon">📍</text>
+          <text class="detail-text">{{currentStore.address || '北京市亦庄经济技术开发区科创十三街凯工大厦3号楼207'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Second Section: Recharge Services -->
+  <view class="recharge-section">
+    <view class="section-title">
+      <text class="title-icon">💳</text>
+      <text class="title-text">充值服务</text>
+    </view>
+    <view class="recharge-options">
+      <view class="option-card" data-type="balance" bindtap="navigateToRecharge">
+        <text class="option-icon">💰</text>
+        <text class="option-text">余额充值</text>
+        <text class="option-desc">灵活充值，按次消费</text>
+      </view>
+      <view class="option-card" data-type="memberCard" bindtap="navigateToRecharge">
+        <text class="option-icon">💳</text>
+        <text class="option-text">会员卡</text>
+        <text class="option-desc">多种时长，优惠更多</text>
+      </view>
+      <view class="option-card" data-type="trainer" bindtap="navigateToRecharge">
+        <text class="option-icon">👨‍🏫</text>
+        <text class="option-text">私教套餐</text>
+        <text class="option-desc">专业指导，效果更佳</text>
+      </view>
+      <view class="option-card" data-type="group" bindtap="navigateToRecharge">
+        <text class="option-icon">👥</text>
+        <text class="option-text">大客户充值</text>
+        <text class="option-desc">团包共享，更加优惠</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 第三部分：场馆轮播图 -->
+  <view class="banner-section">
+    <swiper class="gym-banner" autoplay="{{true}}" interval="3000" duration="500" circular="{{true}}">
+      <swiper-item wx:for="{{bannerList}}" wx:key="id">
+        <image src="{{item.imageUrl}}" class="banner-image" mode="aspectFill"></image>
+        <view class="banner-content">
+          <view class="banner-title">{{item.title}}</view>
+          <view class="banner-desc">{{item.description}}</view>
+        </view>
+      </swiper-item>
+    </swiper>
+  </view>
+
+  <!-- 第四部分：私教教练信息 -->
+  <view class="trainer-section">
+    <view class="section-title">
+      <text class="title-icon">🏋️</text>
+      <text class="title-text">专业私教</text>
+      <button class="title-btn" bindtap="goToTrainerCourses">
+        <text class="btn-text">我的课程</text>
+        <text class="btn-arrow">›</text>
+      </button>
+    </view>
+    <scroll-view class="trainer-list" scroll-x="{{true}}">
+      <view 
+        class="trainer-card" 
+        wx:for="{{trainerList}}" 
+        wx:key="id"
+        bindtap="selectTrainer"
+        data-trainer="{{item}}">
+        <image src="{{item.avatar}}" class="trainer-avatar"></image>
+        <view class="trainer-name">{{item.name}}</view>
+        <view class="trainer-specialty">{{item.specialty}}</view>
+        <view class="trainer-price">¥{{item.price}}/课时</view>
+        <button class="trainer-book-btn" bindtap="bookTrainer" data-trainer="{{item}}" catchtap="">
+          <text class="book-btn-text">预约</text>
+        </button>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 扫码弹窗 -->
+  <view class="qr-modal" wx:if="{{showQRModal}}" bindtap="hideQRCode">
+    <view class="qr-content" catchtap="">
+      <view class="qr-title">扫码进入健身房</view>
+      <image src="/images/qr-code.png" class="qr-image"></image>
+      <view class="qr-desc">请将二维码对准闸机扫描器</view>
+      <button class="close-btn" bindtap="hideQRCode">关闭</button>
+    </view>
+  </view>
+
+  <!-- 门店选择弹窗 -->
+  <view class="store-modal" wx:if="{{showStoreModal}}" bindtap="hideStoreSelector">
+    <view class="store-modal-content" catchtap="">
+      <view class="store-modal-title">选择门店</view>
+      <view class="store-list">
+        <view 
+          class="store-item {{currentStore.id === item.id ? 'selected' : ''}}"
+          wx:for="{{storeList}}" 
+          wx:key="id"
+          bindtap="selectStore"
+          data-store="{{item}}">
+          <view class="store-item-name">{{item.storeName}}</view>
+          <view class="store-item-address">{{item.address}}</view>
+          <view class="store-item-hours">营业时间：{{item.businessHours}}</view>
+          <view class="store-item-selected" wx:if="{{currentStore.id === item.id}}">✓</view>
+        </view>
+      </view>
+      <button class="store-modal-close" bindtap="hideStoreSelector">关闭</button>
+    </view>
+  </view>
+
+  <!-- 在线会员弹窗 -->
+  <view class="online-members-modal" wx:if="{{showOnlineMembersModal}}" bindtap="hideOnlineMembers">
+    <view class="online-modal-content" catchtap="">
+      <view class="online-modal-title">在线会员 ({{onlineMembers.length}})</view>
+      <view class="online-members-grid">
+        <view 
+          class="online-member-item" 
+          wx:for="{{onlineMembers}}" 
+          wx:key="id">
+          <image src="{{item.avatar}}" class="member-avatar-small"></image>
+          <view class="member-info-small">
+            <view class="member-name-small">{{item.name}}</view>
+            <view class="member-card-small">****{{item.cardNo.substr(-4)}}</view>
+          </view>
+          <view class="member-duration">{{item.duration}}</view>
+        </view>
+      </view>
+      <button class="online-modal-close" bindtap="hideOnlineMembers">关闭</button>
+    </view>
+  </view>
+</view> 

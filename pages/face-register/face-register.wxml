@@ -1,0 +1,81 @@
+<!--pages/face-register/face-register.wxml-->
+<view class="container">
+  <view class="header">
+    <view class="title">人脸录入</view>
+    <view class="subtitle">为了您的安全，限时卡用户需要录入人脸信息</view>
+  </view>
+
+  <view class="camera-section">
+    <view class="camera-frame">
+      <camera 
+        wx:if="{{!photoPath}}"
+        device-position="front" 
+        flash="off" 
+        class="camera"
+        bindstop="onCameraStop"
+        binderror="onCameraError">
+      </camera>
+      <image 
+        wx:else
+        src="{{photoPath}}" 
+        class="preview-image" 
+        mode="aspectFit">
+      </image>
+      
+      <!-- 人脸识别框 -->
+      <view class="face-guide" wx:if="{{!photoPath}}">
+        <view class="guide-frame"></view>
+        <view class="guide-text">请将面部对准框内</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="instructions">
+    <view class="instruction-item">
+      <text class="icon">👤</text>
+      <text class="text">请保持面部正对摄像头</text>
+    </view>
+    <view class="instruction-item">
+      <text class="icon">💡</text>
+      <text class="text">确保光线充足，避免逆光</text>
+    </view>
+    <view class="instruction-item">
+      <text class="icon">😊</text>
+      <text class="text">保持自然表情，不要佩戴口罩</text>
+    </view>
+  </view>
+
+  <view class="actions">
+    <button 
+      wx:if="{{!photoPath}}"
+      class="capture-btn" 
+      bindtap="takePhoto"
+      disabled="{{uploading}}">
+      <text class="btn-icon">📷</text>
+      <text class="btn-text">拍照</text>
+    </button>
+    
+    <view wx:else class="action-buttons">
+      <button class="retry-btn" bindtap="retakePhoto">
+        <text class="btn-icon">🔄</text>
+        <text class="btn-text">重拍</text>
+      </button>
+      <button 
+        class="confirm-btn" 
+        bindtap="uploadPhoto"
+        disabled="{{uploading}}">
+        <text class="btn-icon">{{uploading ? '⏳' : '✓'}}</text>
+        <text class="btn-text">{{uploading ? '上传中...' : '确认上传'}}</text>
+      </button>
+    </view>
+  </view>
+
+  <view class="tips">
+    <view class="tip-title">温馨提示</view>
+    <view class="tip-content">
+      • 人脸信息仅用于身份验证，我们承诺保护您的隐私安全
+      • 录入成功后，您可以使用人脸识别快速进入健身房
+      • 如需修改人脸信息，请联系前台工作人员
+    </view>
+  </view>
+</view> 

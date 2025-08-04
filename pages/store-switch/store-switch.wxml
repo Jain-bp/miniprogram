@@ -1,0 +1,69 @@
+<!--pages/store-switch/store-switch.wxml-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">切换门店</text>
+  </view>
+
+  <!-- 城市分组 -->
+  <view class="city-section" wx:for="{{storesByCity}}" wx:key="city">
+    <view class="city-title">{{item.city}}</view>
+    
+    <!-- 门店列表 -->
+    <view class="store-list">
+      <view 
+        class="store-item {{currentStore.id === store.id ? 'selected' : ''}}"
+        wx:for="{{item.stores}}" 
+        wx:key="id"
+        wx:for-item="store"
+        bindtap="selectStore"
+        data-store="{{store}}">
+        
+        <view class="store-info">
+          <view class="store-name">{{store.name}}</view>
+          <view class="store-distance" wx:if="{{store.distance}}">距您{{store.distance}}</view>
+          
+          <!-- 标签 -->
+          <view class="store-tags">
+            <text class="tag new" wx:if="{{store.isNew}}">新店</text>
+            <text class="tag area">{{store.area}}</text>
+            <text class="tag hours">{{store.hours}}</text>
+            <text class="tag service">{{store.serviceType}}</text>
+            <text class="tag shower" wx:if="{{store.hasShower}}">免费淋浴</text>
+          </view>
+          
+          <!-- 营业状态 -->
+          <view class="store-status">
+            <text class="status-text {{store.status}}">{{store.statusText}}</text>
+            <text class="capacity">空闲 ({{store.currentCount}}/{{store.maxCapacity}})</text>
+          </view>
+          
+          <!-- 联系方式 -->
+          <view class="store-contact">
+            <text class="phone">联系电话：{{store.phone}}</text>
+          </view>
+          
+          <!-- 地址 -->
+          <view class="store-address">
+            <text class="address">地址：{{store.address}}</text>
+            <view class="navigate-btn" bindtap="navigateToStore" data-store="{{store}}" catchtap="">
+              <text class="navigate-icon">📍</text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 选中标识 -->
+        <view class="selected-indicator" wx:if="{{currentStore.id === store.id}}">
+          <text class="check-icon">✓</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{storesByCity.length === 0}}">
+    <view class="empty-icon">🏪</view>
+    <view class="empty-text">暂无门店信息</view>
+    <view class="empty-desc">敬请期待更多门店开业</view>
+  </view>
+</view> 

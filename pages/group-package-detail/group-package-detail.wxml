@@ -1,0 +1,208 @@
+<!--pages/group-package-detail/group-package-detail.wxml-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">团包管理</text>
+  </view>
+
+  <!-- 团包基本信息 -->
+  <view class="package-info-card">
+    <view class="package-header">
+      <view class="package-name">{{packageInfo.packageName}}</view>
+      <view class="package-status {{packageInfo.status === 1 ? 'active' : packageInfo.status === 0 ? 'expired' : 'used-up'}}">
+        {{packageInfo.status === 1 ? '有效' : packageInfo.status === 0 ? '已过期' : '已用完'}}
+      </view>
+    </view>
+    
+    <view class="package-type">
+      <text class="type-badge {{packageInfo.packageType}}">
+        {{packageInfo.packageType === 'TEAM_PACKAGE' ? '团包' : 
+          packageInfo.packageType === 'TOTAL_TIME_PACKAGE' ? '总计时包' : '时间段次卡'}}
+      </text>
+    </view>
+    
+    <view class="package-details">
+      <view class="detail-row">
+        <text class="detail-label">购买金额：</text>
+        <text class="detail-value">¥{{packageInfo.totalAmount}}</text>
+      </view>
+      <view class="detail-row">
+        <text class="detail-label">购买时间：</text>
+        <text class="detail-value">{{formatDateTime(packageInfo.purchaseTime)}}</text>
+      </view>
+      <view class="detail-row">
+        <text class="detail-label">有效期至：</text>
+        <text class="detail-value">{{formatDateTime(packageInfo.expireDate)}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 使用情况统计 -->
+  <view class="usage-stats-card">
+    <view class="card-title">
+      <text class="title-icon">📊</text>
+      <text class="title-text">使用情况</text>
+    </view>
+    
+    <!-- 次数统计 -->
+    <view wx:if="{{packageInfo.totalCount}}" class="stat-item">
+      <view class="stat-header">
+        <text class="stat-label">使用次数</text>
+        <text class="stat-value">{{packageInfo.usedCount}}/{{packageInfo.totalCount}}</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{(packageInfo.usedCount / packageInfo.totalCount * 100) || 0}}%"></view>
+      </view>
+      <text class="stat-desc">剩余 {{packageInfo.totalCount - packageInfo.usedCount}} 次</text>
+    </view>
+    
+    <!-- 时间统计 -->
+    <view wx:if="{{packageInfo.totalMinutes}}" class="stat-item">
+      <view class="stat-header">
+        <text class="stat-label">使用时间</text>
+        <text class="stat-value">{{packageInfo.usedMinutes}}/{{packageInfo.totalMinutes}}分钟</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{(packageInfo.usedMinutes / packageInfo.totalMinutes * 100) || 0}}%"></view>
+      </view>
+      <text class="stat-desc">剩余 {{packageInfo.totalMinutes - packageInfo.usedMinutes}} 分钟</text>
+    </view>
+    
+    <!-- 成员统计 -->
+    <view class="stat-item">
+      <view class="stat-header">
+        <text class="stat-label">团包成员</text>
+        <text class="stat-value">{{packageInfo.currentMembers}}/{{packageInfo.maxMembers}}人</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{(packageInfo.currentMembers / packageInfo.maxMembers * 100) || 0}}%"></view>
+      </view>
+      <text class="stat-desc">还可添加 {{packageInfo.maxMembers - packageInfo.currentMembers}} 人</text>
+    </view>
+  </view>
+
+  <!-- 成员列表 -->
+  <view class="members-card">
+    <view class="card-title">
+      <text class="title-icon">👥</text>
+      <text class="title-text">团包成员</text>
+    </view>
+    
+    <view class="members-list">
+      <view 
+        class="member-item" 
+        wx:for="{{members}}" 
+        wx:key="id">
+        
+        <view class="member-avatar">
+          <image src="{{item.memberAvatar || '/images/default-avatar.png'}}" class="avatar-img"></image>
+          <view wx:if="{{item.isOwner}}" class="owner-badge">购买者</view>
+        </view>
+        
+        <view class="member-info">
+          <view class="member-name">{{item.memberName}}</view>
+          <view class="member-stats">
+            <text wx:if="{{packageInfo.totalCount}}" class="stat-text">已用{{item.usedCount}}次</text>
+            <text wx:if="{{packageInfo.totalMinutes}}" class="stat-text">已用{{item.usedMinutes}}分钟</text>
+          </view>
+          <view class="join-time">{{formatDateTime(item.joinTime)}} 加入</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-buttons">
+    <!-- 分享按钮（仅购买者可见） -->
+    <button 
+      wx:if="{{isOwner && packageInfo.status === 1 && packageInfo.currentMembers < packageInfo.maxMembers}}"
+      class="action-btn share-btn" 
+      bindtap="sharePackage">
+      <text class="btn-icon">🔗</text>
+      <text class="btn-text">生成分享链接</text>
+    </button>
+    
+    <!-- 使用按钮 -->
+    <button 
+      wx:if="{{packageInfo.status === 1}}"
+      class="action-btn use-btn" 
+      bindtap="usePackage">
+      <text class="btn-icon">✨</text>
+      <text class="btn-text">立即使用</text>
+    </button>
+  </view>
+
+  <!-- 分享链接弹窗 -->
+  <view class="share-modal" wx:if="{{showShareModal}}" bindtap="hideShareModal">
+    <view class="modal-content" catchtap="">
+      <view class="modal-title">分享团包</view>
+      <view class="share-info">
+        <text class="share-desc">将以下链接分享给好友，好友点击即可加入团包</text>
+        <view class="share-url-container">
+          <text class="share-url">{{shareUrl}}</text>
+          <button class="copy-btn" bindtap="copyShareUrl">复制</button>
+        </view>
+        <view class="share-tips">
+          <text class="tips-title">⚠️ 重要提示：</text>
+          <text class="tips-text">• 链接仅限首次分享有效，转发无效</text>
+          <text class="tips-text">• 请直接发送给需要加入的好友</text>
+          <text class="tips-text">• 团包最多可添加 {{packageInfo.maxMembers}} 人</text>
+        </view>
+      </view>
+      <button class="modal-close" bindtap="hideShareModal">关闭</button>
+    </view>
+  </view>
+
+  <!-- 使用确认弹窗 -->
+  <view class="use-modal" wx:if="{{showUseModal}}" bindtap="hideUseModal">
+    <view class="modal-content" catchtap="">
+      <view class="modal-title">使用团包</view>
+      <view class="use-form">
+        <view class="form-item">
+          <text class="form-label">使用类型：</text>
+          <view class="radio-group">
+            <label wx:if="{{packageInfo.totalCount}}" class="radio-item">
+              <radio checked="{{usageType === 'COUNT'}}" bindchange="onUsageTypeChange" value="COUNT"/>
+              <text class="radio-text">按次数使用</text>
+            </label>
+            <label wx:if="{{packageInfo.totalMinutes}}" class="radio-item">
+              <radio checked="{{usageType === 'MINUTES'}}" bindchange="onUsageTypeChange" value="MINUTES"/>
+              <text class="radio-text">按时间使用</text>
+            </label>
+          </view>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">
+            {{usageType === 'COUNT' ? '使用次数：' : '使用时间（分钟）：'}}
+          </text>
+          <input 
+            class="form-input" 
+            type="number" 
+            placeholder="{{usageType === 'COUNT' ? '请输入使用次数' : '请输入使用分钟数'}}"
+            value="{{usageValue}}"
+            bindinput="onUsageValueChange"/>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">使用说明：</text>
+          <textarea 
+            class="form-textarea" 
+            placeholder="请输入使用说明（可选）"
+            value="{{usageDescription}}"
+            bindinput="onUsageDescChange"/>
+        </view>
+      </view>
+      
+      <view class="modal-actions">
+        <button class="modal-btn cancel-btn" bindtap="hideUseModal">取消</button>
+        <button 
+          class="modal-btn confirm-btn {{!usageValue ? 'disabled' : ''}}" 
+          bindtap="confirmUse"
+          disabled="{{!usageValue}}">
+          确认使用
+        </button>
+      </view>
+    </view>
+  </view>
+</view> 
